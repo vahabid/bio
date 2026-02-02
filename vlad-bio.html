@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLAD × 18</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .noise {
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Mouse Trail */
+        .trail {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.2s ease-out;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        .cursor.expand {
+            transform: scale(2);
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Loader */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .loader.fade {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-text {
+            font-size: 14px;
+            letter-spacing: 0.5em;
+            font-family: 'JetBrains Mono', monospace;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 60px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .nav-item {
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.3em;
+            opacity: 0;
+            animation: slideDown 0.6s ease forwards;
+        }
+
+        .nav-item:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .title {
+            font-size: clamp(100px, 18vw, 340px);
+            font-weight: 700;
+            line-height: 0.85;
+            letter-spacing: -0.03em;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .title:hover {
+            animation: glitchShake 0.3s ease;
+        }
+
+        @keyframes glitchShake {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(5px, -5px); }
+            60% { transform: translate(-5px, -5px); }
+            80% { transform: translate(5px, 5px); }
+        }
+
+        .title-glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+        }
+
+        .title:hover .title-glitch:nth-child(2) {
+            animation: glitch1 0.3s infinite;
+            color: #ff0000;
+            opacity: 0.8;
+        }
+
+        .title:hover .title-glitch:nth-child(3) {
+            animation: glitch2 0.3s infinite;
+            color: #00ff00;
+            opacity: 0.8;
+        }
+
+        @keyframes glitch1 {
+            0% { clip-path: inset(40% 0 61% 0); transform: translate(-3px, 2px); }
+            20% { clip-path: inset(92% 0 1% 0); transform: translate(3px, -2px); }
+            40% { clip-path: inset(43% 0 1% 0); transform: translate(-3px, 3px); }
+            60% { clip-path: inset(25% 0 58% 0); transform: translate(3px, 1px); }
+            80% { clip-path: inset(54% 0 7% 0); transform: translate(-3px, -1px); }
+            100% { clip-path: inset(58% 0 43% 0); transform: translate(2px, 2px); }
+        }
+
+        @keyframes glitch2 {
+            0% { clip-path: inset(54% 0 7% 0); transform: translate(2px, -2px); }
+            20% { clip-path: inset(25% 0 58% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(92% 0 1% 0); transform: translate(2px, 2px); }
+            60% { clip-path: inset(43% 0 1% 0); transform: translate(-2px, -2px); }
+            80% { clip-path: inset(40% 0 61% 0); transform: translate(2px, -1px); }
+            100% { clip-path: inset(58% 0 43% 0); transform: translate(-2px, 1px); }
+        }
+
+        .age {
+            font-size: clamp(50px, 10vw, 180px);
+            opacity: 0.25;
+            font-weight: 300;
+            margin-top: 20px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .age::before {
+            content: '18';
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: ageFlicker 4s infinite;
+            opacity: 0;
+        }
+
+        @keyframes ageFlicker {
+            0%, 90%, 100% { opacity: 0; }
+            91%, 99% { opacity: 1; }
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.5;
+            margin-top: 80px;
+            max-width: 500px;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            animation: fadeIn 1s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 0.5; }
+        }
+
+        /* Stats */
+        .stats {
+            padding: 150px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .stat {
+            background: #000;
+            padding: 80px 50px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .stat:hover::before {
+            left: 100%;
+        }
+
+        .stat:hover {
+            background: #0a0a0a;
+            transform: translateY(-8px);
+        }
+
+        .stat-value {
+            font-size: 80px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            opacity: 0.4;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        /* About */
+        .about {
+            padding: 200px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 100px;
+        }
+
+        .about-label {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            opacity: 0.3;
+            font-family: 'JetBrains Mono', monospace;
+            position: sticky;
+            top: 150px;
+        }
+
+        .about-content {
+            font-size: 42px;
+            line-height: 1.4;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .about-content p {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .about-content p.visible {
+            opacity: 0.9;
+            transform: translateY(0);
+        }
+
+        .highlight {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #fff;
+            transition: width 0.4s ease;
+        }
+
+        .highlight:hover::after {
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            padding: 100px 60px 60px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            opacity: 0.3;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            opacity: 0;
+            animation: fadeIn 1s ease 1s forwards, bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-text {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            font-family: 'JetBrains Mono', monospace;
+            opacity: 0.5;
+            writing-mode: vertical-rl;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            nav, .hero, .stats, .about, footer {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+
+            .about-label {
+                position: static;
+            }
+
+            .about-content {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            nav, .hero, .stats, .about, footer {
+                padding-left: 25px;
+                padding-right: 25px;
+            }
+
+            .title {
+                margin-top: 20px;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .stat {
+                padding: 50px 30px;
+            }
+
+            .stat-value {
+                font-size: 60px;
+            }
+
+            .about-content {
+                font-size: 24px;
+            }
+
+            .cursor, .cursor-dot {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Layers -->
+    <div class="bg-layer grid-bg"></div>
+    <div class="bg-layer noise"></div>
+    <div class="trail" id="trail"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-text">LOADING</div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator">
+        <div class="scroll-text">SCROLL</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-item">V.</div>
+        <div class="nav-item">● ACTIVE</div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="glitch-wrapper">
+            <h1 class="title">
+                VLAD
+                <span class="title-glitch">VLAD</span>
+                <span class="title-glitch">VLAD</span>
+            </h1>
+        </div>
+        <div class="age">18</div>
+        <p class="subtitle">
+            My room🤏
+        </p>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat">
+                <div class="stat-value" id="totalViews">0</div>
+                <div class="stat-label">TOTAL VIEWS</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="uniqueVisitors">0</div>
+                <div class="stat-label">UNIQUE</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="todayViews">0</div>
+                <div class="stat-label">TODAY</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about">
+        <div class="about-grid">
+            <div class="about-label">001 / ABOUT</div>
+            <div class="about-content">
+                <p>В хаті тільки <span class="highlight">я💪</span>.</p>
+                <p>Базару 0. <span class="highlight">Без Наєбалова</span>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div>© 2026 VLADIK</div>
+            <div>Varash, UA</div>
+        </div>
+    </footer>
+
+    <script>
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('fade');
+            }, 1500);
+        });
+
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        const trail = document.getElementById('trail');
+
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let dotX = 0, dotY = 0;
+        let trailX = 0, trailY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            dotX += (mouseX - dotX) * 0.15;
+            dotY += (mouseY - dotY) * 0.15;
+            trailX += (mouseX - trailX) * 0.05;
+            trailY += (mouseY - trailY) * 0.05;
+
+            cursor.style.transform = `translate(${cursorX - 20}px, ${cursorY - 20}px)`;
+            cursorDot.style.transform = `translate(${dotX - 3}px, ${dotY - 3}px)`;
+            trail.style.transform = `translate(${trailX - 150}px, ${trailY - 150}px)`;
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor Expand on Hover
+        const hoverElements = document.querySelectorAll('.stat, .title, .highlight');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+        });
+
+        // Stats Counter
+        class Stats {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                const today = new Date().toDateString();
+                let stats = this.getStats();
+                const lastVisit = localStorage.getItem('lastVisit');
+
+                stats.totalViews++;
+                
+                if (lastVisit !== today) {
+                    stats.todayViews = 1;
+                    localStorage.setItem('lastVisit', today);
+                } else {
+                    stats.todayViews++;
+                }
+
+                if (!localStorage.getItem('visitorId')) {
+                    localStorage.setItem('visitorId', 'v_' + Date.now());
+                    stats.uniqueVisitors++;
+                }
+
+                this.saveStats(stats);
+                setTimeout(() => this.display(stats), 1800);
+            }
+
+            getStats() {
+                const saved = localStorage.getItem('stats');
+                return saved ? JSON.parse(saved) : {
+                    totalViews: 0,
+                    uniqueVisitors: 0,
+                    todayViews: 0
+                };
+            }
+
+            saveStats(stats) {
+                localStorage.setItem('stats', JSON.stringify(stats));
+            }
+
+            display(stats) {
+                this.animate('totalViews', stats.totalViews, 2000);
+                this.animate('uniqueVisitors', stats.uniqueVisitors, 2300);
+                this.animate('todayViews', stats.todayViews, 2600);
+            }
+
+            animate(id, target, duration) {
+                const el = document.getElementById(id);
+                const start = performance.now();
+
+                const step = (currentTime) => {
+                    const elapsed = currentTime - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeOut = 1 - Math.pow(1 - progress, 4);
+                    el.textContent = Math.floor(easeOut * target);
+
+                    if (progress < 1) requestAnimationFrame(step);
+                };
+
+                requestAnimationFrame(step);
+            }
+        }
+
+        new Stats();
+
+        // Scroll Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.about-content p').forEach(p => observer.observe(p));
+
+        // Parallax Effect
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelector('.grid-bg').style.transform = `translateY(${scrolled * 0.5}px)`;
+            
+            if (scrolled > 100) {
+                document.querySelector('.scroll-indicator').style.opacity = '0';
+            }
+        });
+    </script>
+</body>
+</html>
